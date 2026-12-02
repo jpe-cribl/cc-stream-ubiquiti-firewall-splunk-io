@@ -1,101 +1,74 @@
-# cc-stream-pack-template
+# UniFi Gateway Firewall to Splunk
 
-Template repository for new Cribl Stream packs. Provides a TypeScript +
-Vitest test harness, Biome lint/format, reusable GitHub Actions workflows, and a
-Makefile that wraps the common day-to-day commands.
+This Cribl Stream pack reduces Splunk licence volume from accepted UniFi
+gateway firewall flows while retaining denied, rejected, unknown-action, and
+unparsed events in full raw form.
 
-## What's in the box
+## What it does
 
-- **Test harness** — Vitest tests that validate route + pipeline behavior against
-  a live Cribl container (auto-discovered fixtures, no test code edits to add cases)
-- **CI** — reusable GitHub Actions workflows for validate + test + release
-- **Lint/format** — Biome with pre-commit hook (lefthook)
-- **Release** — release-please-driven version bumps + `.crbl` artifact upload
+The route matches `sourcetype=='ubiquiti:firewall'` and sends matching events
+through the `ubiquiti_firewall_splunk` pipeline.
+
+In the default `aggregate` mode:
+
+- Accepted flows (`fw_action: allow`) are aggregated in 60-second windows by
+  `fw_in`, `fw_out`, `fw_proto`, `fw_dpt`, `fw_action`, and `fw_rule`. The
+  original accepted events are consumed. Splunk receives the packet count as
+  `unifi_fw_accept_packets` and the sum of `fw_len` as `unifi_fw_accept_bytes`.
+  `fw_len` is the logged packet length, not flow bytes.
+- Every parsed event, whatever its action, is counted in 60-second windows by
+  VLAN, action, and direction as `unifi_vlan_fw_events_total`. The original
+  events continue down the pipeline. Direction is `out` when `fw_out` is set
+  and `in` otherwise.
+- Events of any other action, and events with no `fw_action`, pass through as
+  events.
+
+Events that remain events keep `_raw`, `_time`, `host`, `source`, `sourcetype`,
+and `index`. The pipeline leaves `_raw` unchanged and removes every other
+field, including the parsed `fw_*` fields, so Splunk can extract them at
+search time and the index carries no index-time field bloat. Metric events are
+not touched by that step and keep their dimensions.
+
+Metric names use underscores. Cribl recommends the "Treat dots as literals"
+setting for dotted metric names in metrics mode, and underscores need no such
+setting.
+
+## `splunk_mode` variable
+
+`default/vars.yml` defines `splunk_mode`:
+
+- `aggregate` (default): converts accepted flows into 60-second metrics, counts
+  parsed events, and passes other events through.
+- `raw`: no aggregation. Every event passes through as an event.
+
+The field hygiene step runs in both modes. In either mode, `_raw` remains
+unchanged.
+
+## Input contract
+
+Events must have `sourcetype: "ubiquiti:firewall"`. When parsed by the sibling
+`jpe-cribl/cc-stream-ubiquiti-firewall-io` pack, the event fields are
+`fw_chain`, `fw_action` (`allow`, `deny`, `reject`, or another value),
+`fw_rule`, `fw_in`, `fw_out`, `fw_src`, `fw_dst`, `fw_len` (number),
+`fw_proto`, `fw_spt` (number), and `fw_dpt` (number). `_raw` must contain the
+original firewall line and is never modified.
+
+Events without `fw_action` are treated as unparsed: they pass through in full
+raw form with the field hygiene described above, and they are not counted in
+`unifi_vlan_fw_events_total`.
 
 ## Installation
 
-```sh
-GH_TOKEN=<org-admin-token> \
-  gh repo create <owner>/cc-stream-<source>-io \
-    --template <template-owner>/cc-stream-pack-template \
-    --public --clone
-
-cd cc-stream-<source>-io
-make install            # installs Node test deps
-nix develop             # enter the dev shell, then: lefthook install
-```
-
-Org-repo creation needs a token with `Administration: Read & write` on the
-target org (standard user PATs typically can't). `make install` needs Node
-20+ and pnpm 10+. Docker is only needed for `make test`. See
-[`docs/development.md`](docs/development.md) for the dev shell.
-
-## After scaffolding
-
-Replace template placeholders before opening your first PR:
-
-- `package.json` — `name`, `displayName`, `description`, `tags`, `author`
-- `.github/workflows/test.yml` — flip `pack_type:` from `edge` to `stream` if
-  this is a Cribl Stream pack (default is `edge`)
-- `default/pack.yml` — optional: replace the empty `logo:` with a base64 PNG
-  for the Cribl UI
-
-Then replace the demo passthrough pipeline (`default/pipelines/passthrough/`)
-and its fixture (`tests/fixtures/passthrough/`) with your pack's real
-pipelines and fixtures.
+Build or obtain the pack's `.crbl` artifact, then install it in Cribl Stream
+using the pack manager. Ensure matching firewall events enter the pack's
+Stream group and connect its `__group` output to the Splunk destination.
 
 ## Usage
 
-```sh
-make docker-up          # start cribl/cribl test container
-make test               # vitest run (auto-discovers fixtures)
-make typecheck          # tsc --noEmit
-make lint               # biome check
-make format             # biome format --write
-make build              # build .crbl artifact
-make docker-down        # stop test container
-```
+Keep `splunk_mode` set to `aggregate` to reduce accepted-flow volume. Set it to
+`raw` in the pack variables when every event must remain an event.
 
-Add a fixture under `tests/fixtures/<pipeline>/<case>.json` and `make test`
-picks it up automatically — no code changes required.
-
-End-to-end proof against a real routing engine (not `/preview`):
-
-```sh
-node --experimental-strip-types e2e/run.ts          # 1000 events in -> counted out
-KEEP=1 node --experimental-strip-types e2e/run.ts   # keep Cribl up afterward:
-                                                    # http://localhost:19000 (admin/admin)
-```
-
-See [`docs/e2e-testing.md`](docs/e2e-testing.md).
-
-## Releases
-
-Don't tag versions manually. release-please opens a PR with the computed
-version bump on every push to `main`; merge that PR to publish a release. See
-[`docs/release-process.md`](docs/release-process.md).
-
-## Documentation
-
-| Doc | What it covers |
-| --- | --- |
-| [`docs/development.md`](docs/development.md) | Local dev setup, Make targets, optional Nix shell |
-| [`docs/test-harness.md`](docs/test-harness.md) | What gets tested, fixture conventions, Cribl version matrix |
-| [`docs/e2e-testing.md`](docs/e2e-testing.md) | Real-container e2e runs, KEEP=1 inspection, CI login options |
-| [`docs/file-boundary.md`](docs/file-boundary.md) | Generic vs pack-specific files (sync rules) |
-| [`docs/release-process.md`](docs/release-process.md) | release-please flow, version bump rules |
-| [`docs/validator-rules.md`](docs/validator-rules.md) | Pack-structure validation rules + how they're enforced |
-| [`.github/README.md`](.github/README.md) | Reusable workflows reference |
-
-## Contributing
-
-Conventional commits required (`feat:`, `fix:`, `chore:`, `docs:`). Branches
-must start with `feat/`, `fix/`, `chore/`, etc. (org ruleset). PRs against
-`main` are squash-merged.
-
-Changes here propagate to every downstream pack — tread carefully. See
-[`AGENTS.md`](AGENTS.md) and [`docs/file-boundary.md`](docs/file-boundary.md).
-
-## License
-
-Apache-2.0 — see [`LICENSE`](LICENSE).
+The fixture harness exercises the deny and unparsed pass-through paths. Its
+`/preview` request has a 10-second timeout and no aggregation-window flush
+control, so the fixtures do not assert the 60-second metric output. Verify the
+aggregated metrics in Cribl after a window closes.
