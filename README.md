@@ -68,7 +68,11 @@ Stream group and connect its `__group` output to the Splunk destination.
 Keep `splunk_mode` set to `aggregate` to reduce accepted-flow volume. Set it to
 `raw` in the pack variables when every event must remain an event.
 
-The fixture harness exercises the deny and unparsed pass-through paths. Its
-`/preview` request has a 10-second timeout and no aggregation-window flush
-control, so the fixtures do not assert the 60-second metric output. Verify the
-aggregated metrics in Cribl after a window closes.
+The fixtures cover three paths: a denied event (it passes through as an event and
+adds one VLAN counter), an unparsed event (it passes through), and an accepted
+flow (the event is consumed and only the VLAN counter and the accepted-flow
+metrics remain). The harness preview closes each run by flushing the
+aggregation windows and lists dropped events, so the fixtures assert the metric
+names, types and dimensions. Metric events carry no `host`, `source` or `_time`,
+so `tests/fixtures/.skip-required-fields` turns off the harness's required-field
+check for this pack. The 60-second windowing itself is verified in Cribl.
