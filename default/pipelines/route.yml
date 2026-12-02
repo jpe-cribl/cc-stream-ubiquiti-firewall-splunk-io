@@ -2,19 +2,17 @@ id: default
 groups: {}
 comments: []
 routes:
-  # Demo route. Replace with your real routes when scaffolding a new pack.
-  # Validator rules:
-  #   - id and pipeline must be descriptive (no 'main', no 'route1')
-  #   - filter must be a real expression (not literally 'false' / '0')
-  #   - output MUST be __group (not input_id)
-  - id: passthrough
-    name: Demo Passthrough
+  # Filters must use the canonical field=='value' shape for harness routing.
+  - id: ubiquiti_firewall_splunk
+    name: UniFi Firewall for Splunk
     final: true
     disabled: false
-    pipeline: passthrough
-    description: "Demo route — replace when scaffolding a new pack."
+    pipeline: ubiquiti_firewall_splunk
+    description: Prepare UniFi firewall events for Splunk.
     enableOutputExpression: false
     targetContext: group
-    filter: "datatype=='cribl-demo'"
+    filter: "sourcetype=='ubiquiti:firewall'"
     clones: []
     output: __group
+output: default
+streamtags: []

@@ -1,0 +1,72 @@
+output: default
+groups: {}
+asyncFuncTimeout: 1000
+description: >-
+  Keep non-allow and unparsed firewall events for Splunk in full and turn
+  accepted flows into 60-second metrics, while counting every parsed event.
+functions:
+  # Metric events carry the internal __criblMetrics field, so every function
+  # that must only see log events is guarded with !__criblMetrics.
+  - id: eval
+    filter: "C.vars.splunk_mode !== 'raw' && fw_action && !__criblMetrics"
+    disabled: false
+    description: Derive the vlan, action and direction dimensions for the event count.
+    conf:
+      add:
+        - name: vlan
+          value: fw_in
+        - name: action
+          value: fw_action
+        - name: direction
+          value: "fw_out ? 'out' : 'in'"
+  # Runs before the accepted-flow aggregation so allow events are counted and
+  # still reach it. Passthrough keeps the original events flowing.
+  - id: aggregation
+    filter: "C.vars.splunk_mode !== 'raw' && fw_action && !__criblMetrics"
+    disabled: false
+    description: Count every parsed event per vlan, action and direction.
+    conf:
+      metricsMode: true
+      passthrough: true
+      aggregations:
+        - "count().as(unifi_vlan_fw_events_total)"
+      groupbys:
+        - vlan
+        - action
+        - direction
+      timeWindow: 60s
+      cumulative: false
+  # No passthrough: the original allow events are consumed here and reach
+  # Splunk only as metrics. Events of any other action skip this function.
+  - id: aggregation
+    filter: "C.vars.splunk_mode !== 'raw' && fw_action === 'allow' && !__criblMetrics"
+    disabled: false
+    description: Turn accepted flows into 60-second packet and byte counters.
+    conf:
+      metricsMode: true
+      passthrough: false
+      aggregations:
+        - "count().as(unifi_fw_accept_packets)"
+        - "sum(fw_len).as(unifi_fw_accept_bytes)"
+      groupbys:
+        - fw_in
+        - fw_out
+        - fw_proto
+        - fw_dpt
+        - fw_action
+        - fw_rule
+      timeWindow: 60s
+      cumulative: false
+  - id: eval
+    filter: "!__criblMetrics"
+    disabled: false
+    description: Field hygiene for events that remain events, in both modes.
+    conf:
+      keep:
+        - _*
+        - host
+        - source
+        - sourcetype
+        - index
+      remove:
+        - "*"
