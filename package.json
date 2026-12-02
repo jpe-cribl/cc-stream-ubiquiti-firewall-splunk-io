@@ -1,18 +1,19 @@
 {
-  "name": "cc-stream-demo-io",
+  "name": "cc-stream-ubiquiti-firewall-splunk-io",
   "version": "1.0.1",
   "minLogStreamVersion": "4.16.0",
-  "author": "dryvist <hello@dryvist.example>",
-  "description": "Demo passthrough pack — replace name/displayName/description/author when scaffolding from this template.",
-  "displayName": "Cribl Stream Demo Pack",
+  "author": "Cribl Stream Pack Maintainers",
+  "description": "Prepare UniFi gateway firewall events for Splunk, preserving non-allow events and aggregating accepted flows.",
+  "displayName": "UniFi Firewall to Splunk",
   "tags": {
     "streamtags": [
-      "replace",
-      "with",
-      "tags"
+      "ubiquiti",
+      "firewall",
+      "splunk"
     ],
     "dataType": [
-      "logs"
+      "logs",
+      "metrics"
     ]
   },
   "exports": []
