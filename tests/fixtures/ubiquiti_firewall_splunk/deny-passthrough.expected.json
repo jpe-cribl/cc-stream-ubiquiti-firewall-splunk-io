@@ -6,5 +6,8 @@
     "source": "syslog",
     "sourcetype": "ubiquiti:firewall",
     "index": "firewall"
+  },
+  {
+    "__criblMetrics": "probe"
   }
 ]
