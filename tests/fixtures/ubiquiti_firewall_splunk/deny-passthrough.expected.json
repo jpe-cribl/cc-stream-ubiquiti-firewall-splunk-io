@@ -8,6 +8,16 @@
     "index": "firewall"
   },
   {
-    "__criblMetrics": "probe"
+    "__criblMetrics": [
+      {
+        "values": ["unifi_vlan_fw_events_total"],
+        "types": ["counter"],
+        "dims": ["vlan", "action", "direction"]
+      }
+    ],
+    "unifi_vlan_fw_events_total": 1,
+    "vlan": "eth8",
+    "action": "deny",
+    "direction": "in"
   }
 ]
