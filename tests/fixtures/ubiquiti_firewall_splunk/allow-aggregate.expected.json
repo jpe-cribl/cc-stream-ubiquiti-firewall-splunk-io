@@ -31,7 +31,7 @@
     "fw_in": "br0",
     "fw_out": "eth8",
     "fw_proto": "UDP",
-    "fw_dpt": 53,
+    "fw_dpt": "53",
     "fw_action": "allow",
     "fw_rule": "3000"
   }
