@@ -57,6 +57,20 @@ functions:
         - fw_rule
       timeWindow: 60s
       cumulative: false
+  # Aggregation emits metrics without the original Stream event metadata.
+  # Restore the canonical fields required by downstream Stream destinations.
+  - id: eval
+    filter: "__criblMetrics"
+    disabled: false
+    description: Add Stream-canonical metadata to generated metrics.
+    conf:
+      add:
+        - name: host
+          value: "host || 'ubiquiti-gateway'"
+        - name: source
+          value: "source || 'ubiquiti:firewall'"
+        - name: _time
+          value: "_time || Date.now()/1000"
   - id: eval
     filter: "!__criblMetrics"
     disabled: false
