@@ -1,0 +1,21 @@
+[
+  {
+    "_raw": "<4>Nov 28 12:00:00 gw kernel: [WAN_LOCAL-D-2147483647] IN=eth8 OUT= SRC=198.51.100.7 DST=203.0.113.10 LEN=60 PROTO=TCP SPT=51515 DPT=22",
+    "_time": 1764331200,
+    "host": "gw",
+    "source": "syslog",
+    "sourcetype": "ubiquiti:firewall",
+    "index": "firewall",
+    "fw_chain": "WAN_LOCAL",
+    "fw_action": "deny",
+    "fw_rule": "2147483647",
+    "fw_in": "eth8",
+    "fw_out": "",
+    "fw_src": "198.51.100.7",
+    "fw_dst": "203.0.113.10",
+    "fw_len": 60,
+    "fw_proto": "TCP",
+    "fw_spt": 51515,
+    "fw_dpt": 22
+  }
+]
