@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.2](https://github.com/jpe-cribl/cc-stream-ubiquiti-firewall-splunk-io/compare/v1.0.1...v1.0.2) (2026-12-20)
+
+
+### Bug Fixes
+
+* **routes:** add terminal default catch-all route ([#9](https://github.com/jpe-cribl/cc-stream-ubiquiti-firewall-splunk-io/issues/9)) ([55fd83a](https://github.com/jpe-cribl/cc-stream-ubiquiti-firewall-splunk-io/commit/55fd83a2beb4cd1dcf92283e8aa534c5f7cf5938))
+
 ## [1.0.1](https://github.com/jpe-cribl/cc-stream-pack-template/compare/v1.0.0...v1.0.1) (2026-11-10)
 
 
