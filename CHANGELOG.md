@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0](https://github.com/jpe-cribl/cc-stream-ubiquiti-firewall-splunk-io/compare/v1.0.2...v1.1.0) (2026-12-22)
+
+
+### Features
+
+* add the UniFi firewall Splunk destination pack ([#3](https://github.com/jpe-cribl/cc-stream-ubiquiti-firewall-splunk-io/issues/3)) ([9bfb47b](https://github.com/jpe-cribl/cc-stream-ubiquiti-firewall-splunk-io/commit/9bfb47b279c441c7c91eee12a9e0bf049b97dbe5))
+
 ## [1.0.2](https://github.com/jpe-cribl/cc-stream-ubiquiti-firewall-splunk-io/compare/v1.0.1...v1.0.2) (2026-12-20)
 
 
