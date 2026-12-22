@@ -1,6 +1,6 @@
 {
   "name": "cc-stream-ubiquiti-firewall-splunk-io",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "minLogStreamVersion": "4.16.0",
   "author": "Cribl Stream Pack Maintainers",
   "description": "Prepare UniFi gateway firewall events for Splunk, preserving non-allow events and aggregating accepted flows.",

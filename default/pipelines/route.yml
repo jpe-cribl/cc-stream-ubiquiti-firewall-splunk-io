@@ -14,5 +14,12 @@ routes:
     filter: "sourcetype=='ubiquiti:firewall'"
     clones: []
     output: __group
-output: default
-streamtags: []
+  # Preserve unmatched events with Cribl's built-in pass-through pipeline.
+  - id: default
+    name: Default
+    final: true
+    disabled: false
+    pipeline: passthru
+    filter: "true"
+    clones: []
+    output: default
