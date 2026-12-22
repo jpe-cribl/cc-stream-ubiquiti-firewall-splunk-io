@@ -77,7 +77,8 @@ functions:
     description: Field hygiene for events that remain events, in both modes.
     conf:
       keep:
-        - _*
+        - _raw
+        - _time
         - host
         - source
         - sourcetype
