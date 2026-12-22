@@ -1,0 +1,10 @@
+[
+  {
+    "_raw": "<4>Nov 28 12:00:00 gw kernel: [WAN_LOCAL-D-2147483647] IN=eth8 OUT= SRC=198.51.100.7 DST=203.0.113.10 LEN=60 PROTO=TCP SPT=51515 DPT=22",
+    "_time": 1764331200,
+    "host": "gw",
+    "source": "syslog",
+    "sourcetype": "ubiquiti:firewall",
+    "index": "firewall"
+  }
+]

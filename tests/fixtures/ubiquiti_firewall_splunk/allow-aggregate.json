@@ -1,0 +1,21 @@
+[
+  {
+    "_raw": "<4>Nov 28 12:00:01 gw kernel: [LAN_IN-A-3000] IN=br0 OUT=eth8 MAC=00:00:5e:00:53:03:00:00:5e:00:53:04:08:00 SRC=192.0.2.20 DST=198.51.100.53 LEN=40 TOS=0x00 PREC=0x00 TTL=64 ID=1 PROTO=UDP SPT=5353 DPT=53",
+    "_time": 1764331201,
+    "host": "gw",
+    "source": "syslog",
+    "sourcetype": "ubiquiti:firewall",
+    "index": "firewall",
+    "fw_chain": "LAN_IN",
+    "fw_action": "allow",
+    "fw_rule": "3000",
+    "fw_in": "br0",
+    "fw_out": "eth8",
+    "fw_src": "192.0.2.20",
+    "fw_dst": "198.51.100.53",
+    "fw_len": 40,
+    "fw_proto": "UDP",
+    "fw_spt": 5353,
+    "fw_dpt": 53
+  }
+]

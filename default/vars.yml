@@ -1,0 +1,5 @@
+splunk_mode:
+  type: string
+  description: aggregate (default) sends accepted flows as 60 s metrics; raw sends every event in full.
+  value: "'aggregate'"
+  tags: ubiquiti,firewall,splunk
