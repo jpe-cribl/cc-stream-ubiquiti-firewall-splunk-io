@@ -73,6 +73,6 @@ adds one VLAN counter), an unparsed event (it passes through), and an accepted
 flow (the event is consumed and only the VLAN counter and the accepted-flow
 metrics remain). The harness preview closes each run by flushing the
 aggregation windows and lists dropped events, so the fixtures assert the metric
-names, types and dimensions. Metric events carry no `host`, `source` or `_time`,
-so `tests/fixtures/.skip-required-fields` turns off the harness's required-field
-check for this pack. The 60-second windowing itself is verified in Cribl.
+names, types and dimensions. The pipeline adds `host`, `source` and `_time` to
+metric events, so the harness's required-field check covers them too. The
+60-second windowing itself is verified in Cribl.
